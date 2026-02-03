@@ -1,3 +1,4 @@
+// Load .env locally (Render uses Environment variables, so it's fine there too)
 require("dotenv").config();
 
 const express = require("express");
@@ -10,6 +11,11 @@ const videosRoutes = require("./routes/videosRoutes");
 const favoriteRoutes = require("./routes/favoriteRoutes");
 
 const app = express();
+
+// ✅ IMPORTANT for Render/HTTPS (sessions behind proxy)
+if (process.env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
 
 // view engine
 app.set("view engine", "ejs");
@@ -32,9 +38,9 @@ app.use((req, res, next) => {
 
 // routes
 app.use(authRoutes);
-app.use(dashboardRoutes); // GET /  (Home פשוט אחרי שנעדכן controller+view)
-app.use(videosRoutes);    // GET /videos  (חיפוש + מועדפים)
-app.use(favoriteRoutes);  // POST /favorites/add , /favorites/remove
+app.use(dashboardRoutes); // GET /
+app.use(videosRoutes);    // GET /videos
+app.use(favoriteRoutes);  // POST /favorites/add, /favorites/remove
 
 // fallback
 app.use((req, res) => {
